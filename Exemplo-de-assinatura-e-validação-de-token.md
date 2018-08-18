@@ -1,5 +1,3 @@
-# Exemplo de assinatura e validação de token
-
 Exemplo de emissão e validação de token utilizando a tecnologia NodeJS.
 
 ## Assinar 
