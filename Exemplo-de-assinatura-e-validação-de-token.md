@@ -1,6 +1,7 @@
 Exemplo de emissão e validação de token utilizando a tecnologia NodeJS.
 
-## Assinar 
+## Assinando um token
+ 
 ```js
 let crypto = require('crypto')
 let crypto = require('fs')
@@ -23,7 +24,7 @@ function assinar(qrPagueToken){// "0.1.0;5afad42239ee9f000fe92189;;10;BRL;999999
 }
 ```
 
-## Validar
+## Validando um token assinado
 ```js
 let crypto = require('crypto')
 
