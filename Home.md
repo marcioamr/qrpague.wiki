@@ -1,28 +1,30 @@
 # Código QR
 
-O código QR é formado por informações da transações em texto plano separados por ";".
+O código QR é formado por informações da transações em texto plano separados por ";" conforme abaixo;
 
-`
+```
 version;id;label;valor;moeda;cpfOrigem;numBanco;nome;ag;conta;cpfDestino;metadados;timestampCriacao;timestampExpiracao;assinaturaECDSA
-`
+```
+
+Todos os campos estão detalhados na tabela abaixo:
 
 | Ordem | Obrigatório |        Campo       |                                          Descrição                                          |
 |:-----:|:-----------:|:------------------:|:-------------------------------------------------------------------------------------------:|
 |   0   |      *      |       versao       | Versão do TOKEN QrPague.                                                                    |
-|   1   |      *      |         id         | Número(UUID) único do TOKEN QrPague.                                                        |
+|   1   |      *      |         id         | Número(UUID) único do token QrPague.                                                        |
 |   2   |             |        label       | Descrição da transação.                                                                     |
 |   3   |      *      |        valor       | Valor da transação.                                                                         |
-|   4   |      *      |        moeda       | Moeda da transação(BRL,Dolar,Cryptomoeda?)                                                  |
-|   5   |      *      |      cpfOrigem     | CPF do gerador do TOKEN QrPague que vai receber o aporte.                                   |
-|   6   |      *      |      numBanco      | Número do Banco do gerador do TOKEN QrPague(ISPB ou COMPE).                                 |
-|   7   |      *      |        nome        | Nome do Beneficiário que gerou o TOKEN QrPague e vai receber o aporte.                      |
-|   8   |      *      |         ag         | Número da Agência de quem gerou e vai receber o aporte.                                     |
-|   9   |      *      |        conta       | Número da Conta de quem gerou e vai receber o aporte.                                       |
+|   4   |      *      |        moeda       | Moeda da transação(BRL/Dólar)                                                  |
+|   5   |      *      |      emissor     | CPF/CNPJ do emissor do token.                                   |
+|   6   |      *      |      numBanco      | ISBN da instituição financeira emissora.                                 |
+|   7   |      *      |        nome        | Nome do emissor do token.                      |
+|   8   |      *      |         agência         | Número da agência do emissor.                                     |
+|   9   |      *      |        conta       | Número da conta do emissor.                                       |
 |   10  |             |     cpfDestino     | CPF de Destino| se o usuário fizer a escolha de filtrar quem deve ser o pagador do QrPague. |
 |   11  |             |      metadados     | Qualquer metadados de livre escolha de cada Instiuição Financeira.                          |
-|   12  |      *      |  timestampCriação  | Timestamp da data de criação do TOKEN QRPague.                                              |
-|   13  |             | timestampExpiração | Timestamp da data de expiração do TOKEN QRPague.                                            |
-| 14    |      *      |   assinaturaECDSA  | Hash(ECDSA) da assinatura efetuada pela Instiuição Financeira, na criação do TOKEN QrPague. |
+|   12  |      *      |  timestamp criação  | Timestamp da data de criação do TOKEN QRPague.                                              |
+|   13  |             | timestamp validade | Timestamp da data de expiração do token. Quando não informado significa que o token não expira.                                            |
+| 14    |      *      |   assinaturaECDSA  | Hash (ECDSA) da assinatura efetuada pela instituição financeira que gerou o token. |
 
 #### Exemplo prático
 ```js
@@ -52,57 +54,11 @@ console.log(qrPagueArray)
 ]
 ```
 
-Como observado, campos não obrigatórios são representados por um characeter vazio na string do TOKEN QrPague, ou seja, será cocatenado ';;'.
-
-
 ## Assinatura
-O último campo que representa a assinatura, é um HASH assinado com a chave privada da Instiutição Financeira, que deve ser respeitado o algorítimo de curva elíptica ECDSA.
+O último campo que representa a assinatura, é um HASH assinado com a chave privada da instiutição financeira, que deve ser respeitado o algoritmo de curva elíptica ECDSA.
 >https://pt.wikipedia.org/wiki/ECDSA
 
-Essa assinatura, deve ser validada com a chave pública da Instituição Financeira pagadora do QrPague. Dessa forma, as IFs participantes do deste modelo, devem compartilhar e manter atualizado sua chave pública(ECDSA).
+Essa assinatura deve ser validada com a chave pública da instituição financeira pagadora do QRPague. Dessa forma, as IFs participantes do deste modelo devem compartilhar e manter atualizado sua chave pública (ECDSA).
 
-A estratégia de usar chave de Curva Elíptica, se deu com a finalidade de diminuir a densidade do qrcode(QrPague), para evitar dificuldades de leituras por parte de alguns smatphones mais antigos.
-
-#### Exemplos NODEJS:
-
-##### Assinar 
-```js
-let crypto = require('crypto')
-let crypto = require('fs')
-
-function assinar(qrPagueToken){// "0.1.0;5afad42239ee9f000fe92189;;10;BRL;99999999999;756;Fulano de Tal;0001;700000001;;;1526387746083;"
-  
-  let crypto = require('crypto')
-  let privateKey = fs.readFileSync('/path/to/key/private.key').toString('utf-8');
-  let password = fs.readFileSync('/path/to/key/passord').toString('utf-8');
-  let sign = crypto.createSign('SHA256');
-  sign.write(token);
-  sign.end();
-  let decipher = crypto.createDecipher('aes256', passwd);
-  let decPrivKey = decipher.update(prvK, 'hex', 'utf8');
-  let pemPrivateKey = keyEncoder.encodePrivate(decPrivKey, 'raw', 'pem');
-  let signature = sign.sign(pemPrivateKey, 'hex');
-  qrPagueToken += ";" + signature;
-  return qrPagueToken;
-
-}
-```
-
-##### Validar
-```js
-let crypto = require('crypto')
-
-function validarAssinatura(pubKey, signature, token){
-    let payload = token.slice(0, token.length - 1).join(";");
-    pubKey = keyEncoder.encodePublic(pubKey, 'raw', 'pem');
-    let verify = crypto.createVerify('SHA256');
-
-    verify.write(payload);
-    verify.end();
-
-    if (!verify.verify(pubKey, signature, 'hex'))
-        throw new Error("Could not validate token signature");
-    return true
-}
-```
+A estratégia de usar chave de Curva Elíptica, se deu com a finalidade de diminuir a densidade do código QR, para evitar dificuldades de leituras por parte de alguns smartphones mais antigos.
 
