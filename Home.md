@@ -1,7 +1,7 @@
 # Código QR
 
+O código QR é formado por informações da transações em texto plano separados por ";".
 
-O TOKEN QrPague, é posicional e separado por um delimitador ';', conforme abaixo:
 `
 version;id;label;valor;moeda;cpfOrigem;numBanco;nome;ag;conta;cpfDestino;metadados;timestampCriacao;timestampExpiracao;assinaturaECDSA
 `
